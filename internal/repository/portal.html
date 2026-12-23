@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型仓库 · PDMix</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --canvas: #eef2f8; --ink: #182338; --muted: #50617a; --line: #d5deeb; --accent: #2456ad; }
+@media (prefers-color-scheme: dark) { :root { --paper: #1c2433; --canvas: #111722; --ink: #f1f5fc; --muted: #a8b7ce; --line: #354450; --accent: #9cbfff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.55 "Inter", system-ui, sans-serif; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); padding: 14px max(3vw, 16px); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+header strong { font-size: 18px; }
+header form { margin-left: auto; }
+main { max-width: 1400px; display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; margin: 20px auto; padding: 0 18px; }
+article, nav, section { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; overflow-wrap: anywhere; }
+section { margin: 12px 0; }
+h1, h2, h3 { margin: 0 0 8px; line-height: 1.25; }
+h1 { font-size: 25px; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+:where(p, ul, form, table) { margin: 10px 0; }
+input, button, textarea { font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; color: inherit; background: var(--paper); }
+button { cursor: pointer; color: var(--accent); }
+textarea { width: 100%; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+nav { align-self: start; }
+small, time { color: var(--muted); }
+.inline { display: flex; gap: 14px; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+label { display: block; margin: 5px 0; }
+@media(max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); } header form { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+<a href="/"><strong>PDMix</strong></a>
+<small>{{.User}} · {{.Role}}</small>
+<form action="/"><input type="search" aria-label="搜索模型对象" name="q" value="{{.Query}}" placeholder="搜索模型对象"><button>搜索</button></form>
+</header>
+<main>
+<nav aria-label="仓库模型">
+<h2>仓库模型</h2>
+<ul>{{range .Documents}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{else}}<li>仓库还没有模型</li>{{end}}</ul>
+{{if eq .Role "Full"}}<p><a href="/?audit=1">操作审计</a></p>{{end}}
+{{range .Saved}}<details><summary>{{.Name}}</summary><ul>{{range .Versions}}<li><a href="/?model={{.ModelID}}&amp;branch={{.Branch}}&amp;version={{.Revision}}">{{.ModelID}} · {{.Revision}}</a></li>{{end}}</ul></details>{{end}}
+</nav>
+<article>
+{{if .Model}}
+<h1>{{.Model.Name}}</h1>
+<p class="inline"><a href="/download?model={{.Model.DocumentID}}&amp;branch={{.Branch}}&amp;version={{.Selected.ID}}">下载版本</a>{{range .Branches}}<a href="{{.URL}}">{{.Label}}</a>{{end}}</p>
+<details><summary>版本历史 · {{.Selected.Message}}</summary><ul>{{range .Versions}}<li><a href="{{.URL}}">{{.Label}}</a> <a href="{{.URL}}&amp;compare={{$.Selected.ID}}">比较</a></li>{{end}}</ul></details>
+{{if .CompareTo}}<section><h2>版本比较</h2><table><thead><tr><th>对象</th><th>操作</th><th>变更属性</th></tr></thead><tbody>
+{{range .Comparison}}<tr><td>{{.Code}}</td><td>{{.Operation}}</td><td>{{range .Properties}}{{.Property}}<br>{{.Before}} → {{.After}}<br>{{end}}</td></tr>{{else}}<tr><td colspan="3">没有对象差异</td></tr>{{end}}
+</tbody></table></section>{{end}}
+{{if .ObjectName}}
+<section><h2>{{.ObjectName}}</h2>
+<p class="inline"><a href="/?model={{.Model.DocumentID}}&amp;branch={{.Branch}}&amp;version={{.Selected.ID}}&amp;object={{.ObjectID}}&amp;direction=upstream">查看来源</a><a href="/?model={{.Model.DocumentID}}&amp;branch={{.Branch}}&amp;version={{.Selected.ID}}&amp;object={{.ObjectID}}&amp;direction=downstream">查看影响</a></p>
+{{if .CanEdit}}
+<form action="/compose" method="post">
+<input type="hidden" name="model" value="{{.Model.DocumentID}}">
+<input type="hidden" name="branch" value="{{.Branch}}">
+<input type="hidden" name="version" value="{{.Selected.ID}}">
+<input type="hidden" name="object" value="{{.ObjectID}}">
+<label>备注<textarea name="comment" rows="3" maxlength="10000">{{.Comment}}</textarea></label>
+{{if .MaintainsDescription}}<label>描述<textarea name="description" rows="3" maxlength="10000">{{.Description}}</textarea></label>{{end}}
+<label>版本说明<input name="message" required maxlength="1024"></label><button>保存为新版本</button>
+</form>
+{{else}}<p>{{.Comment}}</p><p>{{.Description}}</p>{{end}}
+{{if .Traces}}<ul>{{range .Traces}}<li>{{.Depth}} · {{.Model}} / {{.Name}}</li>{{end}}</ul>{{end}}
+</section>
+{{end}}
+{{end}}
+{{if or .Model .Query}}
+<h2>{{if .Query}}搜索结果{{else}}模型对象{{end}}</h2>
+<ul>{{range .Objects}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{else}}<li>没有匹配的对象</li>{{end}}</ul>
+{{end}}
+{{if .Changes}}<section><h2>我的变更列表与待审变更</h2><table><thead><tr><th>标题</th><th>提交者</th><th>状态</th></tr></thead><tbody>{{range .Changes}}<tr><td>{{.Title}}</td><td>{{.Author}}</td><td>{{.Status}}</td></tr>{{end}}</tbody></table></section>{{end}}
+{{if .Audit}}<section><h2>操作审计</h2><table><thead><tr><th>时间</th><th>账号</th><th>操作</th></tr></thead><tbody>{{range .Audit}}<tr><td>{{.When.Format "2006-01-02 15:04:05 MST"}}</td><td>{{.Author}}</td><td>{{.Operation}}</td></tr>{{end}}</tbody></table></section>{{end}}
+</article>
+</main>
+</body>
+</html>

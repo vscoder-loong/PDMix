@@ -1,0 +1,60 @@
+name: Bug 反馈
+description: 报告程序异常、崩溃、UI 问题或文件解析/导出兼容性问题
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 简明描述发生了什么，以及你预期的行为是什么。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: arch
+    attributes:
+      label: 芯片架构
+      options:
+        - Apple Silicon (arm64)
+        - Intel (x86_64)
+    validations:
+      required: true
+
+  - type: input
+    id: macos_version
+    attributes:
+      label: macOS 版本
+      placeholder: 例如 macOS 15.3 / macOS 26.x
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: PDMix 版本或提交哈希
+      placeholder: 例如 v1.0 或 git commit hash
+    validations:
+      required: true
+
+  - type: input
+    id: format
+    attributes:
+      label: 涉及的文件格式或数据库方言（如适用）
+      placeholder: 例如 .pdm (PowerDesigner 16.5)、达梦 DM8、PostgreSQL、SQLite
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开或新建 ...
+        2. 执行操作 ...
+        3. 观察到现象 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 日志、截图或最小脱敏样例（可选）
+      description: 如涉及模型或 SQL 文件，请务必先脱敏后再上传。

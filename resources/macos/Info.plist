@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>PDMix</string>
+	<key>CFBundleDisplayName</key><string>PDMix</string>
+	<key>CFBundleIdentifier</key><string>com.pdmix.mac</string>
+	<key>CFBundleExecutable</key><string>PDMix</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key><string>com.pdmix.model</string>
+			<key>UTTypeDescription</key><string>PDMix 模型</string>
+			<key>UTTypeConformsTo</key><array><string>public.json</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>schema</string></array></dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>com.pdmix.report-template</string>
+			<key>UTTypeDescription</key><string>PDMix 报告模板</string>
+			<key>UTTypeConformsTo</key><array><string>public.json</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>sreport</string></array></dict>
+		</dict>
+	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key><string>PDMix 模型</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Owner</string>
+			<key>LSItemContentTypes</key><array><string>com.pdmix.model</string></array>
+			<key>NSDocumentClass</key><string>SSDocument</string>
+		</dict>
+	</array>
+</dict>
+</plist>

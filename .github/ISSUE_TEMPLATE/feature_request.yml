@@ -1,0 +1,25 @@
+name: 功能建议 / 兼容适配
+description: 提出新功能建议、数据库方言增强或外部模型格式兼容需求
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 使用场景与痛点
+      description: 说明你希望解决什么问题，或当前工作流中缺少什么能力。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的实现方式
+      description: 描述你期望的菜单入口、命令参数或输出效果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: 参考样例或规范（可选）
+      description: 如涉及特定数据库方言或交换格式，欢迎提供脱敏后的最小样例。

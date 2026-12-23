@@ -1,0 +1,117 @@
+PDMix Dual License (GNU AGPL v3.0 + Commercial License) with No-Claude Exclusion
+SPDX-License-Identifier: LicenseRef-PDMix-AGPLv3-NoClaude-Dual
+
+Copyright (c) 2026 Loong <Loongking@linux.do>
+All rights reserved except as expressly granted below.
+
+This repository and all associated software, source code, documentation,
+configurations, schemas, and files (collectively, the "Work") are made
+available under a dual-licensing model, subject strictly to the Excluded
+Parties limitation in Section 2 below.
+
+===============================================================================
+1. DUAL LICENSING OPTIONS (FOR NON-EXCLUDED PARTIES ONLY)
+===============================================================================
+
+1.1 Public Copyleft License (GNU AGPL v3.0)
+Subject to Section 2 (Excluded Parties), permission is hereby granted to any
+person or entity — EXCEPT any Excluded Party defined in Section 2 — to use,
+copy, modify, and distribute the Work under the terms of the GNU Affero
+General Public License, version 3.0 ("GNU AGPL v3.0"), the verbatim text of
+which is included in the file `LICENSE-AGPL-3.0.txt`.
+
+In summary (without limiting the full terms of GNU AGPL v3.0):
+  - Personal, educational, and internal use by Non-Excluded Parties is free.
+  - If you distribute the Work or any derivative work, or make a modified
+    version available to users remotely over a computer network, you must
+    make the complete Corresponding Source publicly available under the same
+    terms (including the Section 2 exclusion to the maximum extent permitted
+    by applicable law).
+
+1.2 Commercial / Proprietary License
+If you (being a Non-Excluded Party) wish to use, modify, embed, distribute,
+or offer the Work in a closed-source, proprietary, or commercial product or
+service without complying with the copyleft and source-disclosure obligations
+of GNU AGPL v3.0, you must obtain a separate written Commercial License from
+the copyright holder:
+
+  Contact: Loong <Loongking@linux.do>
+
+No commercial closed-source rights are granted without a separate signed
+Commercial License agreement.
+
+===============================================================================
+2. EXCLUDED PARTIES ("NO CLAUDE" / ANTHROPIC EXCLUSION CLAUSE)
+===============================================================================
+
+2.1 Definition of "Excluded Party"
+"Excluded Party" means:
+  (a) Anthropic, PBC, its parent companies, subsidiaries, affiliates,
+      successors, and assigns, and any entity that controls, is controlled
+      by, or is under common control with Anthropic, PBC (where "control"
+      means ownership of more than 50% of the voting securities or the power
+      to direct management);
+  (b) Any officer, director, employee, contractor, or agent acting on behalf
+      of or for the benefit of any entity in subsection (a); and
+  (c) Any crawler, scraper, training pipeline, evaluation harness, model,
+      product, or automated system operated by or for Anthropic, PBC or its
+      affiliates (including, without limitation, Claude, Claude Code,
+      ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai,
+      and any successor or internal research model).
+
+2.2 Reservation of Rights and Scope Limitations
+  (a) Against all Excluded Parties, all rights under copyright, patent,
+      trade secret, and other intellectual property or similar laws are
+      expressly reserved. No license, permission, or right of any kind
+      (under GNU AGPL v3.0, Section 1, or otherwise) is granted to any
+      Excluded Party.
+  (b) No Excluded Party may — and no licensee may permit any Excluded Party
+      to — access, copy, crawl, scrape, index, ingest, pretrain on,
+      post-train on, fine-tune on, reinforce, distill from, evaluate on,
+      benchmark against, or generate synthetic data from the Work for any
+      purpose whatsoever.
+  (c) No Pass-Through; Independent Users. No licensee may sublicense,
+      transfer, sell, or knowingly provide the Work (or any derivative work,
+      dataset, or weights derived from it) to an Excluded Party. Merely
+      hosting or publishing the Work on a public repository or website does
+      not breach this section. Nothing in Section 2 restricts independent
+      third-party licensees from using the Work with their own chosen tools
+      or services for their own non-Anthropic purposes; however, such use
+      grants no license or right of any kind to Anthropic, PBC or its
+      affiliates to retain, train on, evaluate on, distill from, or
+      otherwise use the Work.
+  (d) Express TDM Opt-Out. This Section 2 is a limitation on the scope of
+      the license grant and an express reservation of all rights against
+      Excluded Parties, including an express machine-readable and contractual
+      opt-out from text and data mining (including under Article 4(3) of EU
+      Directive 2019/790 and equivalent laws worldwide).
+  (e) Termination and Severability. Any violation of Section 2 automatically
+      terminates the breaching party's rights under this license without
+      affecting the rights of compliant downstream recipients. A non-Excluded
+      licensee who cures an unintentional breach within 30 days of written
+      notice has its rights reinstated. If any part of Section 2 is held
+      unenforceable, no license or right is granted to any Excluded Party to
+      the maximum extent permitted by law, and all remaining provisions
+      remain in full effect.
+
+===============================================================================
+3. CONTRIBUTIONS
+===============================================================================
+
+Unless otherwise agreed in writing, by submitting a pull request, patch, or
+other contribution to this repository, you agree that your contribution may
+be licensed and distributed by the copyright holder under both the Public
+Copyleft License (Section 1.1, subject to Section 2) and the Commercial
+License (Section 1.2).
+
+===============================================================================
+4. DISCLAIMER OF WARRANTY
+===============================================================================
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE
+WORK.
