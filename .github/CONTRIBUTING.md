@@ -33,4 +33,4 @@ open dist/PDMix.app
 
 ## 贡献许可条款
 
-根据 [LICENSE](LICENSE) 第 3 条，除非另有书面约定，你向本仓库提交的 Pull Request、补丁或其他贡献，即表示你同意版权持有人同时在本项目的 **GNU AGPL v3.0（含 Section 2 排除条款）** 与 **商业授权** 双协议下许可和分发该贡献。
+根据 [LICENSE](../LICENSE) 第 3 条，除非另有书面约定，你向本仓库提交的 Pull Request、补丁或其他贡献，即表示你同意版权持有人同时在本项目的 **GNU AGPL v3.0（含 Section 2 排除条款）** 与 **商业授权** 双协议下许可和分发该贡献。

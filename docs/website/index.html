@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="PDMix — 原生 macOS 数据库建模工具。Go 1.24 + AppKit 单进程架构，无 WebView，支持 12 种模型体系、8 种 SQL 方言及模型 XML / DDL / SQLite 双向转换。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="../images/pdmix-icon.png">
+  <title>PDMix — 原生 macOS 数据库建模工具</title>
+  <style>
+    /*
+     * Apple Human Interface Guidelines Web Tokens & Components
+     * Base token names and values conform to apple-design/references/tokens.md
+     * Verified >= 4.5:1 text contrast across light and dark appearances.
+     */
+
+    /* ---------- Tokens: Light Mode (Default) ---------- */
+    :root {
+      color-scheme: light dark;
+
+      /* Semantic Backgrounds */
+      --bg: #ffffff;
+      --bg-2: #f2f2f7;
+      --bg-grouped: #f2f2f7;
+      --bg-cell: #ffffff;
+      --bg-elevated: #f2f2f7;
+
+      /* Labels & Separators */
+      --label: #000000;
+      --label-2: rgba(60, 60, 67, 0.73);
+      --label-3: rgba(60, 60, 67, 0.3);
+      --label-4: rgba(60, 60, 67, 0.18);
+      --placeholder: rgba(60, 60, 67, 0.76);
+      --separator: rgba(60, 60, 67, 0.29);
+
+      /* Fills & Controls */
+      --fill: rgba(120, 120, 128, 0.2);
+      --fill-2: rgba(120, 120, 128, 0.12);
+      --switch-off: #e9e9eb;
+      --segment-selected: #ffffff;
+      --segment-track: rgba(118, 118, 128, 0.12);
+
+      /* System Colors */
+      --accent: #007aff;
+      --accent-fill: #0071ec;
+      --accent-text: #0062ce;
+      --red: #ff3b30;
+      --red-fill: #de332a;
+      --green: #34c759;
+      --orange: #ff9500;
+      --gray: #8e8e93;
+
+      /* Liquid Glass Material (Functional Layer Only) */
+      --glass-bg: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --glass-highlight: rgba(255, 255, 255, 0.7);
+
+      /* Extended Product Surfaces & Status Tokens (All >= 4.5:1) */
+      --canvas-bg: #f7f8fa;
+      --canvas-dot: rgba(60, 60, 67, 0.14);
+      --canvas-line: #496596;
+      --code-bg: #f5f5f7;
+      --code-kw: #9b1c68;
+      --code-type: #0055b3;
+      --code-str: #0b6623;
+      --code-muted: #54545c;
+      --ok-bg: #eaf8ee;
+      --ok-text: #006624;
+      --info-bg: #ebf3ff;
+      --info-text: #0055b3;
+      --warn-bg: #fff3e3;
+      --warn-text: #854000;
+
+      /* Radii & Spacing */
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      /* Typography (rem-based for Dynamic Type / browser scaling) */
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: ui-serif, "New York", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --text-hero: clamp(2.25rem, 4.4vw, 3.375rem);
+      --text-large-title: 2.125rem;
+      --text-title-1: 1.75rem;
+      --text-title-2: 1.375rem;
+      --text-title-3: 1.25rem;
+      --text-headline: 1.0625rem;
+      --text-body: 1.0625rem;
+      --text-callout: 1rem;
+      --text-subhead: 0.9375rem;
+      --text-footnote: 0.8125rem;
+      --text-caption-1: 0.75rem;
+      --text-caption-2: 0.6875rem;
+
+      /* Motion */
+      --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --dur-base: 0.35s;
+      --dur-fast: 0.15s;
+    }
+
+    /* ---------- Tokens: Dark Mode (System Automatic) ---------- */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --bg-2: #1c1c1e;
+        --bg-grouped: #000000;
+        --bg-cell: #1c1c1e;
+        --bg-elevated: #1c1c1e;
+        --label: #ffffff;
+        --label-2: rgba(235, 235, 245, 0.6);
+        --label-3: rgba(235, 235, 245, 0.3);
+        --label-4: rgba(235, 235, 245, 0.16);
+        --placeholder: rgba(235, 235, 245, 0.6);
+        --separator: rgba(84, 84, 88, 0.6);
+        --fill: rgba(120, 120, 128, 0.36);
+        --fill-2: rgba(120, 120, 128, 0.24);
+        --switch-off: #39393d;
+        --segment-selected: #636366;
+        --segment-track: rgba(118, 118, 128, 0.24);
+        --accent: #0a84ff;
+        --accent-fill: #0974df;
+        --accent-text: #3f9eff;
+        --red: #ff453a;
+        --red-fill: #d83b31;
+        --green: #30d158;
+        --orange: #ff9f0a;
+        --gray: #8e8e93;
+        --glass-bg: rgba(30, 30, 32, 0.55);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-highlight: rgba(255, 255, 255, 0.12);
+
+        --canvas-bg: #131417;
+        --canvas-dot: rgba(235, 235, 245, 0.13);
+        --canvas-line: #6ea4f4;
+        --code-bg: #141416;
+        --code-kw: #ff7ab2;
+        --code-type: #6cb6ff;
+        --code-str: #6bc46d;
+        --code-muted: #a2a2ad;
+        --ok-bg: #112919;
+        --ok-text: #4ad968;
+        --info-bg: #122338;
+        --info-text: #6eb6ff;
+        --warn-bg: #2c1f10;
+        --warn-text: #ffb35c;
+      }
+    }
+
+    /* Manual preview hook for automated testing only (no UI toggle exposed per HIG dark-mode.md) */
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --bg-2: #1c1c1e;
+      --bg-grouped: #000000;
+      --bg-cell: #1c1c1e;
+      --bg-elevated: #1c1c1e;
+      --label: #ffffff;
+      --label-2: rgba(235, 235, 245, 0.6);
+      --label-3: rgba(235, 235, 245, 0.3);
+      --label-4: rgba(235, 235, 245, 0.16);
+      --placeholder: rgba(235, 235, 245, 0.6);
+      --separator: rgba(84, 84, 88, 0.6);
+      --fill: rgba(120, 120, 128, 0.36);
+      --fill-2: rgba(120, 120, 128, 0.24);
+      --switch-off: #39393d;
+      --segment-selected: #636366;
+      --segment-track: rgba(118, 118, 128, 0.24);
+      --accent: #0a84ff;
+      --accent-fill: #0974df;
+      --accent-text: #3f9eff;
+      --red: #ff453a;
+      --red-fill: #d83b31;
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --gray: #8e8e93;
+      --glass-bg: rgba(30, 30, 32, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.12);
+
+      --canvas-bg: #131417;
+      --canvas-dot: rgba(235, 235, 245, 0.13);
+      --canvas-line: #6ea4f4;
+      --code-bg: #141416;
+      --code-kw: #ff7ab2;
+      --code-type: #6cb6ff;
+      --code-str: #6bc46d;
+      --code-muted: #a2a2ad;
+      --ok-bg: #112919;
+      --ok-text: #4ad968;
+      --info-bg: #122338;
+      --info-text: #6eb6ff;
+      --warn-bg: #2c1f10;
+      --warn-text: #ffb35c;
+    }
+
+    /* ---------- Base & Reset ---------- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      font-size: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: var(--text-body);
+      line-height: 1.5rem;
+      color: var(--label);
+      background: var(--bg-grouped);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    a {
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code, pre, kbd {
+      font-family: var(--font-mono);
+    }
+
+    /* Skip Link for Keyboard Accessibility */
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -64px;
+      z-index: 100;
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent-fill);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      transition: top var(--dur-fast) ease-out;
+    }
+    .skip-link:focus {
+      top: var(--space-3);
+      text-decoration: none;
+    }
+
+    /* ---------- Typography Scale ---------- */
+    .t-hero        { font-size: var(--text-hero); line-height: 1.14; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
+    .t-large-title { font-size: var(--text-large-title); line-height: 2.5625rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .t-title-1     { font-size: var(--text-title-1); line-height: 2.1875rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .t-title-2     { font-size: var(--text-title-2); line-height: 1.8125rem; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
+    .t-title-3     { font-size: var(--text-title-3); line-height: 1.625rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+    .t-headline    { font-size: var(--text-headline); line-height: 1.4375rem; font-weight: 600; margin: 0; }
+    .t-body        { font-size: var(--text-body); line-height: 1.5625rem; font-weight: 400; margin: 0; }
+    .t-callout     { font-size: var(--text-callout); line-height: 1.4375rem; font-weight: 400; margin: 0; }
+    .t-subhead     { font-size: var(--text-subhead); line-height: 1.375rem; font-weight: 400; margin: 0; }
+    .t-footnote    { font-size: var(--text-footnote); line-height: 1.1875rem; font-weight: 400; margin: 0; }
+    .t-caption-1   { font-size: var(--text-caption-1); line-height: 1.0625rem; font-weight: 500; letter-spacing: 0.01em; margin: 0; }
+    .t-caption-2   { font-size: var(--text-caption-2); line-height: 0.875rem; font-weight: 500; letter-spacing: 0.02em; margin: 0; }
+    .t-secondary   { color: var(--label-2); }
+    .t-accent      { color: var(--accent-text); }
+
+    /* ---------- Liquid Glass (Functional Layer Only: Toolbar & Tab Bar) ---------- */
+    .glass {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ---------- App Shell & Adaptive Navigation ---------- */
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-left: max(clamp(16px, 4vw, 28px), env(safe-area-inset-left));
+      padding-right: max(clamp(16px, 4vw, 28px), env(safe-area-inset-right));
+    }
+
+    /* Top Toolbar (macOS window-frame style on >= 900px, compact header on < 900px) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 56px;
+      padding-top: env(safe-area-inset-top);
+      transition: box-shadow 0.25s ease-out, border-color 0.25s ease-out, background 0.25s ease-out;
+    }
+    /* Scroll Edge Effect (scroll-views.md › Scroll edge effects) */
+    .toolbar:not([data-scrolled="true"]) {
+      border-bottom-color: transparent;
+      box-shadow: none;
+    }
+    .toolbar[data-scrolled="true"] {
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.07);
+    }
+
+    .toolbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 56px;
+      padding: var(--space-2) max(clamp(16px, 4vw, 28px), env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .toolbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      min-width: 44px;
+      padding-right: var(--space-2);
+      color: var(--label);
+      font-weight: 600;
+      font-size: var(--text-headline);
+      text-decoration: none;
+    }
+    .toolbar-brand:hover {
+      text-decoration: none;
+    }
+    .toolbar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .toolbar-meta {
+      font-size: var(--text-caption-1);
+      font-weight: 500;
+      color: var(--label-2);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--fill-2);
+      display: none;
+    }
+
+    .toolbar-nav {
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .toolbar-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      color: var(--label);
+      font-size: var(--text-subhead);
+      font-weight: 500;
+      text-decoration: none;
+      transition: background var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+    }
+    .toolbar-link:hover {
+      background: var(--fill-2);
+      text-decoration: none;
+    }
+    .toolbar-link[aria-current="location"] {
+      color: var(--accent-text);
+      background: var(--fill-2);
+      font-weight: 600;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Floating iOS Tab Bar on Narrow Viewports (< 900px) */
+    .tabbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom) + var(--space-2));
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      gap: var(--space-1);
+      padding: var(--space-1);
+      border-radius: 28px;
+      border: 0.5px solid var(--glass-border);
+      width: min(92vw, 360px);
+      justify-content: space-around;
+    }
+
+    .tab {
+      flex: 1;
+      min-height: 44px;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-radius: 22px;
+      color: var(--label-2);
+      font: 500 var(--text-caption-2) / 1.1 var(--font);
+      text-decoration: none;
+      transition: background var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+    }
+    .tab:hover {
+      text-decoration: none;
+    }
+    .tab svg {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+    .tab[aria-current="location"] {
+      color: var(--accent-text);
+      background: var(--fill-2);
+      font-weight: 600;
+    }
+
+    @media (min-width: 900px) {
+      .tabbar {
+        display: none;
+      }
+      .toolbar-nav {
+        display: flex;
+      }
+      .toolbar-meta {
+        display: inline-block;
+      }
+      .app {
+        padding-bottom: 0;
+      }
+    }
+
+    /* ---------- Buttons & Focus Ring ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-5);
+      border: 0;
+      border-radius: var(--radius-md);
+      font: 600 var(--text-headline) / 1.2 var(--font);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform var(--dur-fast) ease-out, opacity var(--dur-fast) ease-out, background var(--dur-fast) ease-out;
+    }
+    .btn:hover {
+      text-decoration: none;
+    }
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .btn--prominent {
+      background: var(--accent-fill);
+      color: #ffffff;
+    }
+    .btn--tinted {
+      background: var(--fill-2);
+      color: var(--accent-text);
+    }
+    .btn--plain {
+      background: none;
+      color: var(--accent-text);
+      font-weight: 500;
+      padding: 0 var(--space-3);
+    }
+    .btn--plain:hover {
+      background: var(--fill-2);
+    }
+    .btn--sm {
+      font-size: var(--text-subhead);
+      padding: 0 var(--space-4);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    :where(:focus-visible) {
+      border-radius: 6px;
+    }
+
+    /* ---------- Segmented Control with Sliding Spring Pill ---------- */
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--segment-track);
+      gap: 2px;
+      isolation: isolate;
+    }
+    .segmented-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      border-radius: 8px;
+      background: var(--segment-selected);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform var(--dur-base) var(--ease-sheet), width var(--dur-base) var(--ease-sheet), height var(--dur-base) var(--ease-sheet), opacity var(--dur-fast) ease-out;
+    }
+    .segmented[data-thumb-ready="true"] .segmented-thumb {
+      opacity: 1;
+    }
+    .segmented button {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 36px;
+      min-width: 44px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--label);
+      font: 500 var(--text-subhead) / 1.2 var(--font);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-fast) ease-out;
+    }
+    /* Expand physical hit area to >= 44px tall without inflating visual track */
+    .segmented button::before {
+      content: "";
+      position: absolute;
+      inset: -6px -2px;
+    }
+    .segmented button[aria-pressed="true"] {
+      font-weight: 600;
+    }
+    .segmented:not([data-thumb-ready="true"]) button[aria-pressed="true"] {
+      background: var(--segment-selected);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ---------- Sections & Layout Rhythm ---------- */
+    .section {
+      padding: clamp(44px, 6.5vw, 80px) 0;
+    }
+    .section + .section {
+      border-top: 0.5px solid var(--separator);
+    }
+    .section-head {
+      max-width: 700px;
+      margin-bottom: var(--space-8);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-footnote);
+      font-weight: 600;
+      color: var(--label-2);
+      letter-spacing: 0.02em;
+      margin-bottom: var(--space-2);
+    }
+    .section-head .t-title-1 {
+      margin-bottom: var(--space-3);
+    }
+
+    /* ---------- Hero Section ---------- */
+    .hero {
+      padding: clamp(36px, 5.5vw, 68px) 0 clamp(44px, 6vw, 72px);
+      text-align: center;
+    }
+    .hero-icon {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto var(--space-4);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    .hero-specs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: var(--space-4);
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-cell);
+      border: 0.5px solid var(--separator);
+      font-size: var(--text-footnote);
+      font-weight: 500;
+      color: var(--label-2);
+    }
+    .hero .t-hero {
+      max-width: 820px;
+      margin: 0 auto var(--space-4);
+    }
+    .hero-lead {
+      max-width: 680px;
+      margin: 0 auto var(--space-6);
+      font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--label-2);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+    .hero-note {
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    /* Product Screenshot Showcase & Quick Look Trigger */
+    .showcase-frame {
+      background: var(--bg-cell);
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 1.5vw, 16px);
+      border: 0.5px solid var(--separator);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.07);
+      margin-bottom: var(--space-6);
+    }
+    .showcase-frame img {
+      width: 100%;
+      border-radius: var(--radius-md);
+    }
+    .zoom-trigger {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: zoom-in;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      text-align: left;
+    }
+    .zoom-trigger img {
+      transition: transform var(--dur-base) var(--ease-sheet);
+    }
+    .zoom-trigger:hover img {
+      transform: scale(1.012);
+    }
+    .zoom-badge {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-cell);
+      color: var(--label);
+      border: 0.5px solid var(--separator);
+      font: 600 var(--text-caption-1) / 1.2 var(--font);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      opacity: 0.94;
+      transition: transform var(--dur-fast) ease-out, opacity var(--dur-fast) ease-out;
+    }
+    .zoom-trigger:hover .zoom-badge {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+    .zoom-badge svg {
+      width: 15px;
+      height: 15px;
+    }
+    /* Soften bright white screenshots slightly in Dark Mode per HIG dark-mode.md */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .showcase-frame img,
+      :root:not([data-theme="light"]) .interop-media img {
+        filter: brightness(0.93);
+      }
+    }
+    :root[data-theme="dark"] .showcase-frame img,
+    :root[data-theme="dark"] .interop-media img {
+      filter: brightness(0.93);
+    }
+
+    .showcase-caption {
+      margin-top: var(--space-3);
+      text-align: left;
+      padding: 0 var(--space-2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    /* 3 Pillars Grid (Content Cards: Opaque --bg-cell, Never Glass) */
+    .pillars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      text-align: left;
+    }
+    @media (min-width: 760px) {
+      .pillars {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .card {
+      background: var(--bg-cell);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      border: 0.5px solid var(--separator);
+    }
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--fill-2);
+      color: var(--label);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-3);
+    }
+    .card-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .card .t-title-3 {
+      margin-bottom: var(--space-2);
+    }
+
+    /* ---------- Signature Element: 254pt Live Schema & Dialect Workbench ---------- */
+    .workbench-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      align-items: stretch;
+    }
+    @media (min-width: 920px) {
+      .workbench {
+        grid-template-columns: 380px 1fr;
+      }
+    }
+
+    /* Simulated AppKit Dot-Grid Modeling Canvas */
+    .canvas-stage {
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--separator);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .canvas-hint {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    /* Exact 254pt (254px) AppKit Table Card Replica */
+    .pdm-table-card {
+      width: 254px;
+      max-width: 100%;
+      background: var(--bg-cell);
+      border: 1.5px solid var(--separator);
+      border-radius: var(--radius-md);
+      padding: 0;
+      text-align: left;
+      color: var(--label);
+      font-family: var(--font);
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      transition: border-color var(--dur-fast) ease-out, transform var(--dur-fast) ease-out;
+    }
+    .pdm-table-card:hover {
+      transform: translateY(-1px);
+    }
+    .pdm-table-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--fill-2), 0 6px 18px rgba(0, 0, 0, 0.09);
+    }
+    .pdm-card-head {
+      padding: 10px 12px;
+      background: var(--fill-2);
+      border-bottom: 0.5px solid var(--separator);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 48px;
+    }
+    .pdm-card-title {
+      display: flex;
+      flex-direction: column;
+    }
+    .pdm-card-title strong {
+      font-size: var(--text-subhead);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .pdm-card-title span {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption-1);
+      color: var(--label-2);
+    }
+    .pdm-card-tag {
+      font-size: var(--text-caption-2);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-cell);
+      color: var(--label-2);
+      border: 0.5px solid var(--separator);
+    }
+    .pdm-table-card[aria-pressed="true"] .pdm-card-tag {
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .pdm-cols {
+      list-style: none;
+      margin: 0;
+      padding: 6px 12px 8px;
+    }
+    .pdm-cols li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      font-size: var(--text-caption-1);
+      line-height: 1.35;
+    }
+    .pdm-col-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .pdm-key {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption-2);
+      font-weight: 700;
+      color: var(--label-2);
+      min-width: 20px;
+    }
+    .pdm-col-type {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption-2);
+      color: var(--label-2);
+    }
+
+    .er-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 0;
+      color: var(--canvas-line);
+      transition: color var(--dur-fast) ease-out;
+    }
+    .er-connector[data-fk-active="true"] {
+      color: var(--accent-text);
+    }
+    .er-connector svg {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+    .er-connector[data-fk-active="true"] line:first-child {
+      stroke-dasharray: 4 3;
+      animation: fk-pulse 0.38s var(--ease-sheet) 1;
+    }
+    @keyframes fk-pulse {
+      from { stroke-dashoffset: 14; }
+      to { stroke-dashoffset: 0; }
+    }
+    .er-connector span {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption-2);
+      color: var(--label-2);
+      transition: color var(--dur-fast) ease-out;
+    }
+    .er-connector[data-fk-active="true"] span {
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    /* Live Output Code Panel & Syntax Tokens (All >= 6.2:1 contrast) */
+    .code-panel {
+      background: var(--bg-cell);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .code-panel-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 0.5px solid var(--separator);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .code-file-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-file-name {
+      font-family: var(--font-mono);
+      font-size: var(--text-footnote);
+      font-weight: 600;
+      color: var(--label);
+    }
+    .code-body {
+      margin: 0;
+      padding: var(--space-4) var(--space-5);
+      background: var(--code-bg);
+      color: var(--label);
+      font-size: var(--text-footnote);
+      line-height: 1.6;
+      overflow-x: auto;
+      flex: 1;
+      tab-size: 2;
+      transition: opacity 0.16s ease-out, transform 0.16s var(--ease-sheet);
+    }
+    .code-body.is-switching {
+      opacity: 0.35;
+      transform: translateY(3px);
+    }
+    .tok-kw      { color: var(--code-kw); font-weight: 600; }
+    .tok-type    { color: var(--code-type); }
+    .tok-str     { color: var(--code-str); }
+    .tok-comment { color: var(--code-muted); font-style: italic; }
+    .code-footer {
+      padding: 10px var(--space-4);
+      border-top: 0.5px solid var(--separator);
+      background: var(--bg-cell);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    /* ---------- Capabilities & Workflows ---------- */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    @media (min-width: 760px) {
+      .workflow-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .model-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: var(--space-3);
+    }
+    .model-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--fill-2);
+      font-size: var(--text-footnote);
+      color: var(--label);
+    }
+    .model-chip code {
+      font-weight: 600;
+    }
+
+    .domain-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    @media (min-width: 760px) {
+      .domain-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1040px) {
+      .domain-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* ---------- Apple Grouped Lists (Progressive Disclosure) ---------- */
+    .list-section-header {
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--text-footnote);
+      font-weight: 600;
+      color: var(--label-2);
+      letter-spacing: 0.01em;
+    }
+    .list {
+      margin: 0 0 var(--space-6);
+      background: var(--bg-cell);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--separator);
+      overflow: hidden;
+    }
+    .list-item {
+      position: relative;
+    }
+    .list-item + .list-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: var(--space-4);
+      right: 0;
+      height: 0.5px;
+      background: var(--separator);
+      z-index: 1;
+    }
+    .list-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      min-height: 52px;
+      padding: 12px var(--space-4);
+      color: var(--label);
+      background: none;
+      border: 0;
+      font: inherit;
+      text-align: left;
+      width: 100%;
+    }
+    button.list-row {
+      cursor: pointer;
+    }
+    button.list-row:hover {
+      background: var(--fill-2);
+    }
+    .list-row:focus-visible {
+      outline-offset: -3px;
+    }
+    .list-item:first-child .list-row:focus-visible {
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
+    }
+    .list-item:last-child .list-row:focus-visible {
+      border-bottom-left-radius: var(--radius-lg);
+      border-bottom-right-radius: var(--radius-lg);
+    }
+    .list-row-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+    .list-row-ext {
+      font-family: var(--font-mono);
+      font-size: var(--text-subhead);
+      font-weight: 600;
+      color: var(--label);
+    }
+    .list-row-summary {
+      font-size: var(--text-subhead);
+      color: var(--label-2);
+    }
+    .chevron {
+      color: var(--label-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-sheet);
+    }
+    button.list-row[aria-expanded="true"] .chevron {
+      transform: rotate(90deg);
+    }
+    /* Smooth Apple Disclosure Accordion via CSS Grid 0fr -> 1fr */
+    .list-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s var(--ease-sheet);
+    }
+    .list-collapse[data-open="true"] {
+      grid-template-rows: 1fr;
+    }
+    .list-collapse-inner {
+      overflow: hidden;
+    }
+    .list-detail {
+      padding: 0 var(--space-4) var(--space-4);
+      font-size: var(--text-subhead);
+      line-height: 1.55;
+      color: var(--label-2);
+    }
+
+    /* ---------- Interoperability & SQL Dialects Table ---------- */
+    .interop-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: center;
+      margin-bottom: var(--space-8);
+    }
+    @media (min-width: 860px) {
+      .interop-card {
+        grid-template-columns: 1fr 1.25fr;
+      }
+    }
+    .interop-media {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 0.5px solid var(--separator);
+    }
+
+    .table-wrap {
+      background: var(--bg-cell);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--separator);
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 620px;
+    }
+    .data-table th {
+      padding: 13px var(--space-4);
+      font-size: var(--text-footnote);
+      font-weight: 600;
+      color: var(--label-2);
+      border-bottom: 0.5px solid var(--separator);
+      background: var(--fill-2);
+    }
+    .data-table td {
+      padding: 13px var(--space-4);
+      font-size: var(--text-subhead);
+      border-bottom: 0.5px solid var(--separator);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background: rgba(120, 120, 128, 0.04);
+    }
+
+    /* Status Badges: Pair Distinct Icon + Text + Accessible Contrast (>= 4.5:1) */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-caption-1);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-badge--ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+    .status-badge--info {
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+    .status-badge--warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .support-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    /* ---------- Architecture & Shortcuts ---------- */
+    .arch-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+    @media (min-width: 860px) {
+      .arch-layout {
+        grid-template-columns: 1.25fr 1fr;
+      }
+    }
+
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin: var(--space-4) 0;
+    }
+    .arch-box {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--code-bg);
+      border: 0.5px solid var(--separator);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .arch-bridge {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-footnote);
+      font-weight: 600;
+      color: var(--label-2);
+      padding: 4px 0;
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: var(--space-4);
+    }
+    @media (min-width: 520px) {
+      .kbd-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .kbd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-cell);
+      border: 0.5px solid var(--separator);
+      font-size: var(--text-caption-1);
+      font-weight: 600;
+      color: var(--label);
+      box-shadow: 0 1px 0 var(--separator);
+    }
+
+    /* ---------- Download, Build & CLI Section ---------- */
+    .install-panel {
+      margin-top: var(--space-4);
+    }
+    .install-pane[hidden] {
+      display: none;
+    }
+    .cmd-block {
+      margin-top: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--code-bg);
+      border: 0.5px solid var(--separator);
+      overflow: hidden;
+    }
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px var(--space-3) 6px var(--space-4);
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .cmd-pre {
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-footnote);
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      border-top: 0.5px solid var(--separator);
+      padding: var(--space-8) 0 calc(var(--space-8) + 16px);
+      color: var(--label-2);
+      font-size: var(--text-footnote);
+      line-height: 1.6;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    @media (min-width: 760px) {
+      .footer-grid {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      align-items: center;
+    }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 6px;
+    }
+
+    /* ---------- Progressive Scroll Reveal & Quick Look Modal Sheet ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      html.js-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity var(--dur-base) var(--ease-sheet), transform var(--dur-base) var(--ease-sheet);
+      }
+      html.js-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Quick Look Modal Sheet (Opaque --bg-cell per web-build.md & sheets.md) */
+    .quicklook-dialog {
+      max-width: min(94vw, 1240px);
+      width: 100%;
+      max-height: 90vh;
+      margin: auto;
+      padding: 0;
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-lg);
+      background: var(--bg-cell);
+      color: var(--label);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .quicklook-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.52);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .quicklook-dialog[open] {
+        animation: sheet-in 0.32s var(--ease-sheet);
+      }
+      @keyframes sheet-in {
+        from { opacity: 0; transform: scale(0.97) translateY(8px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+      }
+    }
+    .quicklook-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .quicklook-body {
+      padding: var(--space-3);
+      overflow: auto;
+      max-height: calc(90vh - 64px);
+      background: var(--code-bg);
+    }
+    .quicklook-body img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ---------- System Accessibility Preferences ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass, .toolbar, .tabbar {
+        background: var(--bg-elevated);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root:not([data-theme="dark"]) {
+        --label-2: rgba(60, 60, 67, 0.8);
+        --label-3: rgba(60, 60, 67, 0.7);
+        --separator: rgba(60, 60, 67, 0.7);
+      }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --label-2: rgba(235, 235, 245, 0.8);
+        --label-3: rgba(235, 235, 245, 0.7);
+        --separator: rgba(235, 235, 245, 0.5);
+      }
+    }
+    @media (prefers-contrast: more) {
+      :root[data-theme="dark"] {
+        --label-2: rgba(235, 235, 245, 0.8);
+        --label-3: rgba(235, 235, 245, 0.7);
+        --separator: rgba(235, 235, 245, 0.5);
+      }
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <div class="app">
+    <!-- Functional Layer: macOS-style Sticky Liquid Glass Toolbar -->
+    <header class="toolbar glass">
+      <div class="toolbar-inner">
+        <a class="toolbar-brand" href="#overview" aria-label="PDMix 首页">
+          <img src="../images/pdmix-icon.png" width="30" height="30" alt="">
+          <span>PDMix</span>
+          <span class="toolbar-meta">v1.0 · macOS 14+</span>
+        </a>
+
+        <nav class="toolbar-nav" aria-label="主导航">
+          <a class="toolbar-link" href="#overview" aria-current="location">概览</a>
+          <a class="toolbar-link" href="#workbench">实时工作台</a>
+          <a class="toolbar-link" href="#capabilities">功能全景</a>
+          <a class="toolbar-link" href="#dialects">互通与方言</a>
+          <a class="toolbar-link" href="#architecture">单进程架构</a>
+          <a class="toolbar-link" href="#download">安装与 CLI</a>
+        </nav>
+
+        <div class="toolbar-actions">
+          <a class="btn btn--plain btn--sm" href="https://github.com/vscoder-loong/PDMix" target="_blank" rel="noopener noreferrer">查看源码</a>
+          <a class="btn btn--prominent btn--sm" href="#download">下载安装包</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Section 1: Hero & Product Thesis -->
+      <section id="overview" class="hero" aria-labelledby="hero-heading">
+        <div class="container">
+          <img class="hero-icon" src="../images/pdmix-icon.png" width="88" height="88" alt="PDMix 应用图标">
+
+          <div class="hero-specs" aria-label="运行环境与技术特征">
+            <span class="spec-pill">macOS 14 Sonoma 及更高版本</span>
+            <span class="spec-pill">Go 1.24 + AppKit 单进程</span>
+            <span class="spec-pill">无 WebView · 无本地端口</span>
+          </div>
+
+          <h1 id="hero-heading" class="t-hero">原生 macOS 数据库建模工具</h1>
+
+          <p class="hero-lead">
+            把模型 XML、SQL 脚本或 SQLite 数据库读成同一份可编辑模型，在 AppKit 自绘画布上改结构，再导出 8 种方言 DDL、跨工具交换文件与分析报告。
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn--prominent" href="https://github.com/vscoder-loong/PDMix/releases" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              下载 DMG 安装包
+            </a>
+            <a class="btn btn--tinted" href="#workbench">体验多方言转换</a>
+          </div>
+          <p class="t-footnote t-secondary hero-note">
+            支持 macOS 26+ 原生 Liquid Glass 外观（macOS 14–15 自动回退系统毛玻璃）· 附带同引擎命令行工具 <code>pdmixctl</code>
+          </p>
+
+          <figure class="showcase-frame" style="margin-left:0;margin-right:0;">
+            <button type="button" class="zoom-trigger" data-quicklook-src="../images/macos-pdm.png" data-quicklook-title="PDMix 物理数据模型主工作区（macOS 原生界面）" aria-label="放大查看 PDMix 物理数据模型主界面原图">
+              <img src="../images/macos-pdm.png" width="1600" height="1060" alt="PDMix 物理数据模型主界面：左侧对象浏览器、中央 254 pt 表卡片自绘画布与右侧字段检查器">
+              <span class="zoom-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                放大查看原图
+              </span>
+            </button>
+            <figcaption class="showcase-caption t-footnote t-secondary">
+              <span>物理数据模型（PDM）主工作区：对象浏览器实时搜索定位 · 正交关系连线 · 右侧检查器即时编辑字段属性</span>
+              <span>单二进制可执行文件 · 零浏览器运行时</span>
+            </figcaption>
+          </figure>
+
+          <div class="pillars" data-reveal>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              </div>
+              <h2 class="t-title-3">一张 AppKit 自绘画布</h2>
+              <p class="t-subhead t-secondary">
+                表卡片固定 254 pt 宽、默认露出 7 个字段；字段、键、索引与关系连线全部由 AppKit 原生自绘，缩放、自动布局与导出矢量图均与窗口分辨率无关。
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </div>
+              <h2 class="t-title-3">一条三源双向通道</h2>
+              <p class="t-subhead t-secondary">
+                模型 XML（<code>.pdm</code> / <code>.cdm</code> / <code>.ldm</code> / <code>.erx</code>）、SQL DDL 脚本与 SQLite 数据库读入后归一为同一份可编辑模型，改完可原路写回或换格式导出。
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </div>
+              <h2 class="t-title-3">一套可比对的文本交付</h2>
+              <p class="t-subhead t-secondary">
+                工作副本存为 <code>.schema</code>（JSON，UTI <code>com.pdmix.model</code>），交换一律采用文本格式：DDL、模型 XML、BPMN、XMI、XSD、SVG/PDF，人可读、Git 可 diff。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Signature Interactive Workbench -->
+      <section id="workbench" class="section" aria-labelledby="workbench-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">三源归一 · 实时双向链路</p>
+            <h2 id="workbench-heading" class="t-title-1">同一张 254 pt 表卡片，任意格式落地</h2>
+            <p class="t-body t-secondary">
+              点选下方画布中的表卡片，并切换目标格式分段控件，直观查看 PDMix 如何将同一份内存模型输出为各数据库方言 DDL、JSON 工作副本或跨工具兼容的模型 XML。
+            </p>
+          </div>
+
+          <div class="workbench-bar">
+            <div class="segmented" id="format-segmented" role="group" aria-label="目标输出格式">
+              <button type="button" data-format="postgres" aria-pressed="true">PostgreSQL</button>
+              <button type="button" data-format="dm8" aria-pressed="false">达梦 DM8</button>
+              <button type="button" data-format="sqlite" aria-pressed="false">SQLite</button>
+              <button type="button" data-format="schema" aria-pressed="false">.schema 副本</button>
+              <button type="button" data-format="pdm" aria-pressed="false">.pdm XML</button>
+            </div>
+          </div>
+
+          <div class="workbench" data-reveal>
+            <!-- Left: Interactive 254pt Table Cards on Dot-Grid Canvas -->
+            <div class="canvas-stage" role="group" aria-label="交互式模型画布示例">
+              <div class="canvas-hint">
+                <span class="t-caption-1 t-secondary">Commerce · 订单与库存</span>
+                <span class="t-caption-1 t-secondary">点击表卡片切换检查对象</span>
+              </div>
+
+              <button type="button" class="pdm-table-card" data-table="customers" aria-pressed="true">
+                <div class="pdm-card-head">
+                  <div class="pdm-card-title">
+                    <strong>客户</strong>
+                    <span>customers</span>
+                  </div>
+                  <span class="pdm-card-tag">当前选中</span>
+                </div>
+                <ul class="pdm-cols">
+                  <li><span class="pdm-col-name"><span class="pdm-key">PK</span>客户 ID</span><span class="pdm-col-type">bigint</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>邮箱</span><span class="pdm-col-type">varchar(240)</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>姓名</span><span class="pdm-col-type">varchar(120)</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>注册时间</span><span class="pdm-col-type">timestamp</span></li>
+                </ul>
+              </button>
+
+              <div class="er-connector" id="er-fk-connector" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <line x1="18" y1="0" x2="18" y2="36"/>
+                  <line x1="12" y1="5" x2="24" y2="5"/>
+                  <path d="M11 35 L18 25 L25 35"/>
+                </svg>
+                <span>fk_orders_customer_id</span>
+              </div>
+
+              <button type="button" class="pdm-table-card" data-table="orders" aria-pressed="false">
+                <div class="pdm-card-head">
+                  <div class="pdm-card-title">
+                    <strong>订单</strong>
+                    <span>orders</span>
+                  </div>
+                  <span class="pdm-card-tag">点击查看</span>
+                </div>
+                <ul class="pdm-cols">
+                  <li><span class="pdm-col-name"><span class="pdm-key">PK</span>订单 ID</span><span class="pdm-col-type">bigint</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">FK</span>客户 ID</span><span class="pdm-col-type">bigint</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>订单状态</span><span class="pdm-col-type">varchar(24)</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>合计金额</span><span class="pdm-col-type">decimal(12,2)</span></li>
+                  <li><span class="pdm-col-name"><span class="pdm-key">·</span>下单时间</span><span class="pdm-col-type">timestamp</span></li>
+                </ul>
+              </button>
+            </div>
+
+            <!-- Right: Live Generated Code Output -->
+            <div class="code-panel">
+              <div class="code-panel-header">
+                <div class="code-file-meta">
+                  <span class="code-file-name" id="workbench-filename">customers.postgres.sql</span>
+                  <span class="status-badge status-badge--info" id="workbench-badge">
+                    <span aria-hidden="true">◇</span>
+                    <span>DDL 生成与逆向</span>
+                  </span>
+                </div>
+                <button type="button" class="btn btn--tinted btn--sm" id="copy-workbench-btn">复制代码</button>
+              </div>
+              <pre class="code-body" id="workbench-code" aria-live="polite"></pre>
+              <div class="code-footer t-caption-1 t-secondary">
+                <span id="workbench-note">标识符大小写、主键约束语法与字段注释由 sqlmodel 引擎按方言自动收敛。</span>
+                <span>引擎包：<code>internal/sqlmodel</code> · <code>internal/pdm</code></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Capabilities, 12 Models & File Routing -->
+      <section id="capabilities" class="section" aria-labelledby="capabilities-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">功能全景 · 12 种模型体系</p>
+            <h2 id="capabilities-heading" class="t-title-1">四类日常工作，一条不断裂的模型主线</h2>
+            <p class="t-body t-secondary">
+              模型之间不是并列的孤岛。概念与逻辑模型可保留来源记录生成物理模型，物理模型可进一步派生多维 Cube、数据移动 ETL 或数据库迁移脚本。
+            </p>
+          </div>
+
+          <div class="workflow-grid" data-reveal>
+            <article class="card">
+              <h3 class="t-title-3">接手已有模型资产</h3>
+              <p class="t-subhead t-secondary">
+                直接打开 <code>.pdm</code>、<code>.cdm</code>、<code>.ldm</code>、<code>.erx</code>、<code>.bpmn</code>、<code>.xmi</code> 等文本模型文件进入画布编辑；既可另存为 <code>.schema</code> 工作副本，也可按原格式写回。
+              </p>
+            </article>
+            <article class="card">
+              <h3 class="t-title-3">逆向脚本或现场数据库</h3>
+              <p class="t-subhead t-secondary">
+                打开 <code>.sql</code> 脚本（支持达梦特征自动识别）、<code>.sqlite</code> 文件或通过 JDBC 连接逆向出表、字段、键、索引与注释，补齐关系后与历史版本逐项比较合并。
+              </p>
+            </article>
+            <article class="card">
+              <h3 class="t-title-3">多格式工程交付</h3>
+              <p class="t-subhead t-secondary">
+                生成 8 种方言建表 DDL、SQLite 差异变更脚本、BPMN 2.0 / WS-BPEL 2.0 / UML XMI / XSD 交换文件，或基于 <code>.sreport</code> 模板导出报告及 PDF / SVG / PNG 图。
+              </p>
+            </article>
+            <article class="card">
+              <h3 class="t-title-3">脚本批处理与流水线协作</h3>
+              <p class="t-subhead t-secondary">
+                应用内内置 VBScript 子集（单次上限 500 万步）批量修订属性；终端内用同引擎的 <code>pdmixctl</code> 接入 CI，或配合自建 HTTP 仓库完成分支与变更单审批。
+              </p>
+            </article>
+          </div>
+
+          <div class="card" style="margin-bottom: var(--space-8);">
+            <h3 class="t-headline">内置 12 种模型类型（共享比较、合并与血缘追踪内核）</h3>
+            <div class="model-badges" aria-label="12 种支持的模型类型">
+              <span class="model-chip"><code>PDM</code> 物理数据</span>
+              <span class="model-chip"><code>CDM</code> 概念数据</span>
+              <span class="model-chip"><code>LDM</code> 逻辑数据</span>
+              <span class="model-chip"><code>BPM</code> 业务流程</span>
+              <span class="model-chip"><code>EAM</code> 企业架构</span>
+              <span class="model-chip"><code>OOM</code> 面向对象</span>
+              <span class="model-chip"><code>XSM</code> XML 模型</span>
+              <span class="model-chip"><code>DMM</code> 数据移动</span>
+              <span class="model-chip"><code>RQM</code> 需求模型</span>
+              <span class="model-chip"><code>FEM</code> 自由模型</span>
+              <span class="model-chip"><code>PRJ</code> 项目模型</span>
+              <span class="model-chip"><code>IAM</code> 影响分析</span>
+            </div>
+          </div>
+
+          <div class="domain-grid">
+            <article class="card">
+              <h3 class="t-headline" style="margin-bottom:6px;">物理设计进阶</h3>
+              <p class="t-footnote t-secondary">水平/垂直拆分、合并关联表、冗余字段、行分区、表快捷方式与副本、域与序列管理。</p>
+            </article>
+            <article class="card">
+              <h3 class="t-headline" style="margin-bottom:6px;">SQLite 实库工程</h3>
+              <p class="t-footnote t-secondary">变更脚本生成与一键应用、表数据浏览、列统计分布、测试数据生成与存储容量估算。</p>
+            </article>
+            <article class="card">
+              <h3 class="t-headline" style="margin-bottom:6px;">多维 Cube 与 ETL</h3>
+              <p class="t-footnote t-secondary">从 PDM 派生事实、度量、维度层级与 Cube，维护维度关联并将表映射转换为 ETL。</p>
+            </article>
+            <article class="card">
+              <h3 class="t-headline" style="margin-bottom:6px;">影响血缘与自建仓库</h3>
+              <p class="t-footnote t-secondary">依赖矩阵、血缘链路追踪、共享术语表，以及含提交/通过/退回/拒绝流转的本地或 HTTP 仓库。</p>
+            </article>
+          </div>
+
+          <!-- Apple Grouped List with Smooth CSS Grid Disclosure for Extension Routing -->
+          <p class="list-section-header">按文件扩展名自动路由（打开时无需预先声明格式，点击展开详情）</p>
+          <div class="list" data-reveal>
+            <div class="list-item">
+              <button type="button" class="list-row" aria-expanded="true" aria-controls="route-1">
+                <span class="list-row-main">
+                  <span class="list-row-ext">.schema</span>
+                  <span class="list-row-summary">PDMix JSON 工作副本（系统注册 UTI com.pdmix.model）</span>
+                </span>
+                <span class="chevron" aria-hidden="true">›</span>
+              </button>
+              <div class="list-collapse" id="route-1" data-open="true">
+                <div class="list-collapse-inner">
+                  <div class="list-detail">
+                    完整保留画布坐标、多张物理图、CDM/LDM 生成来源记录与表副本绑定关系。纯文本 JSON 结构便于纳入 Git 版本控制逐行审阅差异。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <button type="button" class="list-row" aria-expanded="false" aria-controls="route-2">
+                <span class="list-row-main">
+                  <span class="list-row-ext">.pdm · .cdm · .ldm · .bpm · .oom …</span>
+                  <span class="list-row-summary">11 类模型 XML 双向读写</span>
+                </span>
+                <span class="chevron" aria-hidden="true">›</span>
+              </button>
+              <div class="list-collapse" id="route-2" data-open="false" inert>
+                <div class="list-collapse-inner">
+                  <div class="list-detail">
+                    覆盖 <code>.pdm</code>、<code>.cdm</code>、<code>.ldm</code>、<code>.bpm</code>、<code>.eam</code>、<code>.oom</code>、<code>.xsm</code>、<code>.dmm</code>、<code>.rqm</code>、<code>.fem</code>、<code>.prj</code> 文本 XML 格式，按模型类型还原图形符号、对象层级与表映射（原生二进制文件需先在原工具另存为 XML）。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <button type="button" class="list-row" aria-expanded="false" aria-controls="route-3">
+                <span class="list-row-main">
+                  <span class="list-row-ext">.sql · .txt · .sqlite · .db</span>
+                  <span class="list-row-summary">SQL DDL 脚本解析与 SQLite 现场库逆向</span>
+                </span>
+                <span class="chevron" aria-hidden="true">›</span>
+              </button>
+              <div class="list-collapse" id="route-3" data-open="false" inert>
+                <div class="list-collapse-inner">
+                  <div class="list-detail">
+                    打开 SQL 脚本时可指定源方言，达梦 DM8 脚本可凭 <code>NOT CLUSTER PRIMARY KEY</code>、<code>STORAGE(ON …)</code> 等语法特征自动识别；SQLite 文件直接读取 <code>sqlite_master</code> 还原表、列定义与索引。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <button type="button" class="list-row" aria-expanded="false" aria-controls="route-4">
+                <span class="list-row-main">
+                  <span class="list-row-ext">.erx · .bpmn · .bpel · .xmi · .xsd · .vsdx · .docx</span>
+                  <span class="list-row-summary">跨生态建模与办公文档交换解析器</span>
+                </span>
+                <span class="chevron" aria-hidden="true">›</span>
+              </button>
+              <div class="list-collapse" id="route-4" data-open="false" inert>
+                <div class="list-collapse-inner">
+                  <div class="list-detail">
+                    内置 ERwin（含批量迁移）、BPMN 2.0、WS-BPEL 2.0、UML XMI、Rational Rose（<code>.mdl</code>）、SIMUL8（<code>.xs8</code>）、XSD/DTD/XDR、Visio（<code>.vsdx</code>/<code>.vdx</code>）、Word 需求矩阵、Excel 表结构、Java 源码/Eclipse 项目及 Azure DevOps 工作项交换能力。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Cross-tool Interoperability & 8 SQL Dialects -->
+      <section id="dialects" class="section" aria-labelledby="dialects-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">跨工具互通 · 透明实测边界</p>
+            <h2 id="dialects-heading" class="t-title-1">原路回读不丢图，方言边界不虚标</h2>
+            <p class="t-body t-secondary">
+              八种数据库方言共用同一套物理模型，标识符大小写、自增语法、主键约束与级联规则收敛在生成与解析两端，并如实标注每项方言当前的验证深度。
+            </p>
+          </div>
+
+          <div class="card interop-card" data-reveal>
+            <div>
+              <span class="status-badge status-badge--ok" style="margin-bottom: var(--space-3);">
+                <span aria-hidden="true">✓</span>
+                <span>跨工具实测通过</span>
+              </span>
+              <h3 class="t-title-2" style="margin-bottom: var(--space-3);">导出 .pdm 直通 PowerDesigner 16.5</h3>
+              <p class="t-body t-secondary" style="margin-bottom: var(--space-4);">
+                在 macOS 上通过 PDMix 完成建模并导出 <code>.pdm</code> 文本 XML 后，可直接在 Windows 端 PowerDesigner 16.5 中正常打开——表卡片位置、主键与外键约束、字段数据类型及正交关系连线均完整还原。
+              </p>
+              <p class="t-footnote t-secondary">
+                右图为 <code>Commerce（订单与库存）</code> 模型从 macOS 端 PDMix 导出后在 PowerDesigner 16.5 中直接载入的实拍界面。
+              </p>
+            </div>
+            <figure class="interop-media" style="margin:0;">
+              <button type="button" class="zoom-trigger" data-quicklook-src="../images/powerdesigner-16.5-pdm.jpg" data-quicklook-title="从 PDMix 导出 .pdm 后在 PowerDesigner 16.5 中打开的互通实测" aria-label="放大查看 PowerDesigner 16.5 互通实测截图">
+                <img src="../images/powerdesigner-16.5-pdm.jpg" width="1280" height="836" loading="lazy" alt="从 macOS 端 PDMix 导出 .pdm 文件后在 PowerDesigner 16.5 中打开的实测截图，四张表与外键连线完整还原">
+                <span class="zoom-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  放大查看原图
+                </span>
+              </button>
+            </figure>
+          </div>
+
+          <div class="table-wrap" role="region" aria-label="数据库方言支持与实测边界表" tabindex="0" data-reveal>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">数据库方言</th>
+                  <th scope="col">DDL 生成</th>
+                  <th scope="col">SQL 脚本逆向</th>
+                  <th scope="col">验证级别</th>
+                  <th scope="col">当前实测覆盖与边界说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>SQLite</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--ok"><span aria-hidden="true">✓</span> 已实测</span></td>
+                  <td class="t-secondary">现场读库逆向、差异变更脚本生成与应用、数据浏览、列统计均已实测</td>
+                </tr>
+                <tr>
+                  <td><strong>MySQL</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--ok"><span aria-hidden="true">✓</span> 已实测</span></td>
+                  <td class="t-secondary">已通过 MySQL 5.7.24 生产建表脚本正向与逆向实测</td>
+                </tr>
+                <tr>
+                  <td><strong>达梦 DM8</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--ok"><span aria-hidden="true">✓</span> 完整覆盖</span></td>
+                  <td class="t-secondary">建表、键、视图、物化视图、序列、注释与 <code>ALTER TABLE</code> 完整覆盖，支持特征自动识别</td>
+                </tr>
+                <tr>
+                  <td><strong>PostgreSQL</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--info"><span aria-hidden="true">◇</span> 语法解析</span></td>
+                  <td class="t-secondary">语句生成与文本解析已完备，欢迎社区补充实库连库边界验证</td>
+                </tr>
+                <tr>
+                  <td><strong>Oracle</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--info"><span aria-hidden="true">◇</span> 语法解析</span></td>
+                  <td class="t-secondary">语句生成与文本解析已完备，未逐项连库验证</td>
+                </tr>
+                <tr>
+                  <td><strong>SQL Server</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--info"><span aria-hidden="true">◇</span> 语法解析</span></td>
+                  <td class="t-secondary">语句生成与文本解析已完备，未逐项连库验证</td>
+                </tr>
+                <tr>
+                  <td><strong>SAP HANA</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--warn"><span aria-hidden="true">△</span> 部分待补</span></td>
+                  <td class="t-secondary">原厂 1.0 XDB 定义可正常载入，<code>%R%</code> 建表变量待后续支持</td>
+                </tr>
+                <tr>
+                  <td><strong>ANSI SQL</strong></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="support-check"><span aria-hidden="true">✓</span> 支持</span></td>
+                  <td><span class="status-badge status-badge--info"><span aria-hidden="true">◇</span> 通用基准</span></td>
+                  <td class="t-secondary">作为跨数据库标准 SQL 通用落地与交换格式</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Single-Process Native Architecture & Keyboard Shortcuts -->
+      <section id="architecture" class="section" aria-labelledby="architecture-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">工程架构 · 原生键盘效率</p>
+            <h2 id="architecture-heading" class="t-title-1">两套语言，静态链成同一个可执行文件</h2>
+            <p class="t-body t-secondary">
+              构建脚本将 <code>cmd/bridge</code> 编译为 C 静态库 <code>libengine.a</code>，再由 <code>clang</code> 与 Objective-C / AppKit 界面直接链接。没有后台守护进程，没有本地 HTTP 服务，也没有前后端两份状态同步。
+            </p>
+          </div>
+
+          <div class="arch-layout" data-reveal>
+            <article class="card">
+              <h3 class="t-title-3">单进程调用链路</h3>
+              <div class="arch-diagram" aria-label="PDMix 架构层次说明">
+                <div class="arch-box">
+                  <div>
+                    <strong class="t-headline">AppKit 原生界面（macos/*.m）</strong>
+                    <p class="t-footnote t-secondary">自绘画布、对象浏览器、属性检查器、文档与系统菜单</p>
+                  </div>
+                  <span class="spec-pill">10 个文件 · ~10.5k 行</span>
+                </div>
+
+                <div class="arch-bridge">⇅ 单层 C 函数桥接：SSRun(JSON Request) → JSON Response</div>
+
+                <div class="arch-box">
+                  <div>
+                    <strong class="t-headline">Go 1.24 静态引擎（libengine.a + pdmixctl）</strong>
+                    <p class="t-footnote t-secondary">20 个领域包：schema · sqlmodel · pdm · erwin · bpmn · report · repository…</p>
+                  </div>
+                  <span class="spec-pill">105 个文件 · ~35k 行</span>
+                </div>
+              </div>
+              <p class="t-footnote t-secondary">
+                注：仅「JDBC 数据库直连」与「Java 源码导入」两条可选路径按需调用本机 <code>java --source 17</code> 单文件模式运行内嵌源码，无需预装额外桥接插件。
+              </p>
+            </article>
+
+            <article class="card">
+              <h3 class="t-title-3">标准 macOS 键盘快捷键</h3>
+              <p class="t-subhead t-secondary">所有工具栏动作均同步挂载至 macOS 顶部菜单栏（文件、编辑、模型、数据库、分析、工具、仓库、显示）。</p>
+              <div class="kbd-grid">
+                <div class="kbd-item"><span class="t-footnote">新建物理模型</span><kbd>⌘N</kbd></div>
+                <div class="kbd-item"><span class="t-footnote">打开模型 / SQL / 库</span><kbd>⌘O</kbd></div>
+                <div class="kbd-item"><span class="t-footnote">保存 .schema 副本</span><kbd>⌘S</kbd></div>
+                <div class="kbd-item"><span class="t-footnote">搜索模型对象</span><kbd>⌘F</kbd></div>
+                <div class="kbd-item"><span class="t-footnote">新建表 / 外键</span><span><kbd>⌘T</kbd> <kbd>⌘L</kbd></span></div>
+                <div class="kbd-item"><span class="t-footnote">生成 SQL 脚本</span><kbd>⌘E</kbd></div>
+                <div class="kbd-item"><span class="t-footnote">放大 / 缩小 / 适屏</span><span><kbd>⌘=</kbd> <kbd>⌘0</kbd></span></div>
+                <div class="kbd-item"><span class="t-footnote">打印 / 导出当前图</span><kbd>⌘P</kbd></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Download, Build from Source & pdmixctl CLI -->
+      <section id="download" class="section" aria-labelledby="download-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">获取与构建 · 开源可验证</p>
+            <h2 id="download-heading" class="t-title-1">下载 DMG 镜像，或一分钟从源码构建</h2>
+            <p class="t-body t-secondary">
+              支持 macOS 14.0（Sonoma）及更高版本，可构建包含 Apple Silicon（arm64）与 Intel（x86_64）的通用二进制安装包。
+            </p>
+          </div>
+
+          <div class="segmented" id="install-segmented" role="group" aria-label="安装与使用方式">
+            <button type="button" data-pane="pane-dmg" aria-pressed="true">DMG 安装包</button>
+            <button type="button" data-pane="pane-source" aria-pressed="false">源码构建</button>
+            <button type="button" data-pane="pane-cli" aria-pressed="false">命令行工具</button>
+          </div>
+
+          <div class="install-panel" data-reveal>
+            <!-- Pane 1: DMG -->
+            <div class="card install-pane" id="pane-dmg">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-4);">
+                <div>
+                  <h3 class="t-title-2">下载 PDMix v1.0 安装镜像</h3>
+                  <p class="t-subhead t-secondary">前往 GitHub Releases 下载最新 <code>PDMix-*.dmg</code>，打开后将 <code>PDMix.app</code> 拖入「应用程序（Applications）」目录即可。</p>
+                </div>
+                <a class="btn btn--prominent" href="https://github.com/vscoder-loong/PDMix/releases" target="_blank" rel="noopener noreferrer">前往 Releases 下载</a>
+              </div>
+
+              <div class="cmd-block">
+                <div class="cmd-head">
+                  <span class="t-caption-1 t-secondary">首次打开未公证（ad-hoc 签名）构建包若遇 Gatekeeper 拦截，清除隔离属性：</span>
+                  <button type="button" class="btn btn--plain btn--sm" data-copy-target="cmd-xattr">复制命令</button>
+                </div>
+                <pre class="cmd-pre" id="cmd-xattr"><code>sudo xattr -cr /Applications/PDMix.app</code></pre>
+              </div>
+            </div>
+
+            <!-- Pane 2: Build from Source -->
+            <div class="card install-pane" id="pane-source" hidden>
+              <h3 class="t-title-2" style="margin-bottom:6px;">使用 Go 1.24+ 与 Xcode 工具链本地编译</h3>
+              <p class="t-subhead t-secondary">构建产物包含 <code>dist/PDMix.app</code> 与命令行工具 <code>dist/pdmixctl</code>（使用 macOS 26+ SDK 编译时自动启用 Liquid Glass 支持）。</p>
+
+              <div class="cmd-block">
+                <div class="cmd-head">
+                  <span class="t-caption-1 t-secondary">编译本机架构、通用二进制与可分发 DMG 镜像</span>
+                  <button type="button" class="btn btn--plain btn--sm" data-copy-target="cmd-build">复制命令</button>
+                </div>
+                <pre class="cmd-pre" id="cmd-build"><code>git clone https://github.com/vscoder-loong/PDMix.git
+cd PDMix
+./tools/build.sh --universal
+./tools/package-dmg.sh
+open dist/PDMix.app</code></pre>
+              </div>
+            </div>
+
+            <!-- Pane 3: pdmixctl CLI -->
+            <div class="card install-pane" id="pane-cli" hidden>
+              <h3 class="t-title-2" style="margin-bottom:6px;">在脚本与 CI 流水线中运行 pdmixctl</h3>
+              <p class="t-subhead t-secondary"><code>pdmixctl</code> 与图形界面共用同一批 <code>internal</code> 领域包，支持生成 DDL、模型比较、SQLite 迁移脚本、ERwin 批量迁移与自建仓库服务。</p>
+
+              <div class="cmd-block">
+                <div class="cmd-head">
+                  <span class="t-caption-1 t-secondary">从示例模型跑通检查、出 SQL 与导出 .pdm XML 全链路</span>
+                  <button type="button" class="btn btn--plain btn--sm" data-copy-target="cmd-cli">复制命令</button>
+                </div>
+                <pre class="cmd-pre" id="cmd-cli"><code>./dist/pdmixctl demo &gt; example.schema
+./dist/pdmixctl inspect example.schema
+./dist/pdmixctl ddl example.schema sqlite &gt; example.sql
+./dist/pdmixctl pdm example.schema &gt; example.pdm
+./dist/pdmixctl compare current.schema target.schema</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <p class="list-section-header" style="margin-top: var(--space-6);">已知工程边界（使用前建议了解）</p>
+          <div class="list" style="margin-bottom: 0;">
+            <div class="list-item">
+              <div class="list-row">
+                <span class="list-row-main">
+                  <strong class="t-subhead">模型 XML 仅读取文本形式</strong>
+                  <span class="list-row-summary">二进制旧版模型需先在原工具另存为 XML 格式后再由 PDMix 打开</span>
+                </span>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="list-row">
+                <span class="list-row-main">
+                  <strong class="t-subhead">跨系统版本实机验证进展</strong>
+                  <span class="list-row-summary">已在 Apple Silicon 实机验证并通过通用二进制与 Rosetta 检查，欢迎反馈 macOS 14/15 与 Intel 实机表现</span>
+                </span>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="list-row">
+                <span class="list-row-main">
+                  <strong class="t-subhead">本地优先与自建仓库</strong>
+                  <span class="list-row-summary">无云端托管与强制账号体系；JDBC 连接与 Java 导入按需依赖本机 JDK 17+ 与对应驱动 JAR</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="t-subhead" style="color: var(--label); font-weight: 600; margin-bottom: 6px;">PDMix · 原生 macOS 数据库建模工具</p>
+            <p style="margin: 0 0 10px;">
+              许可协议：采用 <strong>GNU AGPL v3.0 + 商业闭源授权（双协议）</strong>，并附加 <strong>No-Claude（排除 Anthropic, PBC）条款</strong>。个人、开发者与社区可遵循 AGPL v3.0 免费使用与修改；商业闭源产品请通过右侧邮箱联系作者获取书面商业授权。
+            </p>
+            <p style="margin: 0;">
+              特别鸣谢：感谢 LINUX DO 社区（linux.do）开放包容的技术分享氛围，为本项目在 macOS 原生开发与本地优先工具实践上提供了宝贵启发。
+            </p>
+          </div>
+          <div>
+            <nav class="footer-links" aria-label="文档、授权与社区链接">
+              <a href="https://github.com/vscoder-loong/PDMix" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+              <a href="https://github.com/vscoder-loong/PDMix/issues" target="_blank" rel="noopener noreferrer">反馈 Issue</a>
+              <a href="mailto:Loongking@linux.do">商业授权邮箱</a>
+              <a href="https://linux.do/" target="_blank" rel="noopener noreferrer">LINUX DO 社区</a>
+              <a href="https://github.com/vscoder-loong/PDMix/blob/main/docs/README-en.md" target="_blank" rel="noopener noreferrer">English README</a>
+              <a href="https://github.com/vscoder-loong/PDMix/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>
+              <a href="https://github.com/vscoder-loong/PDMix/blob/main/docs/LICENSE-AGPL-3.0.txt" target="_blank" rel="noopener noreferrer">AGPL v3.0 全文</a>
+            </nav>
+            <p style="margin: 8px 0 0;">
+              商标声明：文中提及的 PowerDesigner、SAP HANA、ERwin、Visio、Rational Rose、SIMUL8、Oracle、MySQL、PostgreSQL、SQL Server、Azure DevOps、达梦（DM8）及 macOS 等产品名称与商标均归各自所有者所有，本项目为独立开发的第三方工具，与上述厂商无官方关联。
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Functional Layer: Floating iOS-style Liquid Glass Tab Bar (< 900px) -->
+    <nav class="tabbar glass" aria-label="移动端快速导航">
+      <a class="tab" href="#overview" aria-current="location">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        <span>概览</span>
+      </a>
+      <a class="tab" href="#workbench">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>工作台</span>
+      </a>
+      <a class="tab" href="#capabilities">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>能力</span>
+      </a>
+      <a class="tab" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>下载</span>
+      </a>
+    </nav>
+
+    <!-- Quick Look Modal Sheet (HIG sheets.md: Esc / Backdrop / Explicit Close Button) -->
+    <dialog class="quicklook-dialog" id="quicklook-dialog" aria-labelledby="quicklook-title">
+      <div class="quicklook-head">
+        <strong class="t-subhead" id="quicklook-title">界面预览</strong>
+        <button type="button" class="btn btn--tinted btn--sm" id="quicklook-close">关闭预览</button>
+      </div>
+      <div class="quicklook-body">
+        <img id="quicklook-img" src="../images/macos-pdm.png" alt="">
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+    (function () {
+      document.documentElement.classList.add('js-ready');
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 0. Scroll Edge Effect on Top Liquid Glass Toolbar (scroll-views.md › Scroll edge effects)
+      const toolbar = document.querySelector('.toolbar');
+      function syncToolbarEdge() {
+        if (!toolbar) return;
+        if (window.scrollY > 8) {
+          toolbar.setAttribute('data-scrolled', 'true');
+        } else {
+          toolbar.removeAttribute('data-scrolled');
+        }
+      }
+      window.addEventListener('scroll', syncToolbarEdge, { passive: true });
+      syncToolbarEdge();
+
+      // 0b. Sliding Spring Pill & Arrow-Key Navigation for Segmented Controls
+      function initSegmentedSpring(group) {
+        if (!group) return;
+        const thumb = document.createElement('span');
+        thumb.className = 'segmented-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        group.prepend(thumb);
+
+        function updateThumb() {
+          const active = group.querySelector('button[aria-pressed="true"]');
+          if (!active) return;
+          thumb.style.width = active.offsetWidth + 'px';
+          thumb.style.height = active.offsetHeight + 'px';
+          thumb.style.transform = 'translate3d(' + active.offsetLeft + 'px,' + active.offsetTop + 'px,0)';
+          group.setAttribute('data-thumb-ready', 'true');
+        }
+
+        group.addEventListener('keydown', (e) => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const buttons = Array.from(group.querySelectorAll('button'));
+          const idx = buttons.indexOf(document.activeElement);
+          if (idx < 0) return;
+          e.preventDefault();
+          let next = idx;
+          if (e.key === 'ArrowRight') next = (idx + 1) % buttons.length;
+          if (e.key === 'ArrowLeft') next = (idx - 1 + buttons.length) % buttons.length;
+          if (e.key === 'Home') next = 0;
+          if (e.key === 'End') next = buttons.length - 1;
+          buttons[next].focus();
+          buttons[next].click();
+        });
+
+        if ('ResizeObserver' in window) {
+          new ResizeObserver(updateThumb).observe(group);
+        } else {
+          window.addEventListener('resize', updateThumb);
+        }
+        requestAnimationFrame(updateThumb);
+        return updateThumb;
+      }
+
+      // 1. Live Schema & Dialect Workbench Data + Accessible Syntax Highlighter
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function highlightCode(raw, format) {
+        const esc = escapeHtml(raw);
+        if (format === 'schema') {
+          return esc.replace(
+            /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?)/g,
+            (match) => {
+              if (/^"/.test(match)) {
+                return /:$/.test(match)
+                  ? '<span class="tok-type">' + match + '</span>'
+                  : '<span class="tok-str">' + match + '</span>';
+              }
+              if (/true|false|null/.test(match)) {
+                return '<span class="tok-kw">' + match + '</span>';
+              }
+              return '<span class="tok-kw">' + match + '</span>';
+            }
+          );
+        }
+        if (format === 'pdm') {
+          return esc.replace(
+            /(&lt;\?[\s\S]*?\?&gt;)|(&lt;\/?[a-zA-Z0-9:_-]+)|("[^"]*")/g,
+            (m, pi, tag, str) => {
+              if (pi) return '<span class="tok-comment">' + pi + '</span>';
+              if (tag) return '<span class="tok-kw">' + tag + '</span>';
+              if (str) return '<span class="tok-str">' + str + '</span>';
+              return m;
+            }
+          );
+        }
+        // SQL dialects (postgres, dm8, sqlite)
+        return esc
+          .split('\n')
+          .map((line) => {
+            if (/^\s*--/.test(line)) {
+              return '<span class="tok-comment">' + line + '</span>';
+            }
+            return line.replace(
+              /('[^']*')|\b(CREATE|TABLE|NOT|NULL|DEFAULT|CONSTRAINT|PRIMARY|KEY|FOREIGN|REFERENCES|ON|DELETE|RESTRICT|COMMENT|IS|UNIQUE|INDEX|STORAGE|CLUSTER|CLUSTERBTR|ALTER|ADD)\b|\b(BIGINT|VARCHAR|DECIMAL|TIMESTAMP|INTEGER|TEXT|NUMERIC|CURRENT_TIMESTAMP|SYSDATE)\b/g,
+              (m, str, kw, type) => {
+                if (str) return '<span class="tok-str">' + str + '</span>';
+                if (kw) return '<span class="tok-kw">' + kw + '</span>';
+                if (type) return '<span class="tok-type">' + type + '</span>';
+                return m;
+              }
+            );
+          })
+          .join('\n');
+      }
+      const snippets = {
+        customers: {
+          postgres: {
+            file: 'customers.postgres.sql',
+            badge: 'DDL 生成与文本逆向',
+            note: 'PostgreSQL 方言：保留表与列级 COMMENT ON 语句及显式主键命名。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=postgres)
+CREATE TABLE customers (
+  id          BIGINT       NOT NULL,
+  email       VARCHAR(240) NOT NULL,
+  full_name   VARCHAR(120) NOT NULL,
+  created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pk_customers PRIMARY KEY (id)
+);
+
+COMMENT ON TABLE customers IS '客户';
+COMMENT ON COLUMN customers.id IS '客户 ID';
+COMMENT ON COLUMN customers.email IS '邮箱';
+COMMENT ON COLUMN customers.full_name IS '姓名';`
+          },
+          dm8: {
+            file: 'customers.dm8.sql',
+            badge: '达梦 DM8 完整覆盖',
+            note: '达梦 DM8 方言：支持 NOT CLUSTER PRIMARY KEY 与 STORAGE(ON "MAIN") 存储子句双向解析。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=dm8)
+CREATE TABLE "COMMERCE"."CUSTOMERS" (
+  "ID"          BIGINT       NOT NULL,
+  "EMAIL"       VARCHAR(240) NOT NULL,
+  "FULL_NAME"   VARCHAR(120) NOT NULL,
+  "CREATED_AT"  TIMESTAMP(0) DEFAULT SYSDATE NOT NULL,
+  NOT CLUSTER PRIMARY KEY ("ID")
+) STORAGE(ON "MAIN", CLUSTERBTR);
+
+COMMENT ON TABLE "COMMERCE"."CUSTOMERS" IS '客户';
+COMMENT ON COLUMN "COMMERCE"."CUSTOMERS"."EMAIL" IS '邮箱';`
+          },
+          sqlite: {
+            file: 'customers.sqlite.sql',
+            badge: '已实测读库与变更脚本',
+            note: 'SQLite 方言：支持直接逆向 sqlite_master，并可在两份模型间生成安全迁移脚本。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=sqlite)
+CREATE TABLE customers (
+  id          INTEGER PRIMARY KEY NOT NULL,
+  email       TEXT    NOT NULL,
+  full_name   TEXT    NOT NULL,
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE UNIQUE INDEX idx_customers_email ON customers (email);`
+          },
+          schema: {
+            file: 'commerce.schema',
+            badge: 'Git 可比对工作副本',
+            note: '.schema（UTI com.pdmix.model）：纯文本 JSON 存储画布坐标、字段定义与生成血缘。',
+            code: `{
+  "kind": "pdm",
+  "name": "Commerce",
+  "dialect": "postgres",
+  "tables": [
+    {
+      "id": "tbl_customers",
+      "name": "客户",
+      "code": "customers",
+      "bounds": { "x": 112, "y": 96, "width": 254 },
+      "columns": [
+        { "name": "客户 ID", "code": "id", "type": "bigint", "pk": true, "notNull": true },
+        { "name": "邮箱", "code": "email", "type": "varchar(240)", "notNull": true },
+        { "name": "姓名", "code": "full_name", "type": "varchar(120)", "notNull": true },
+        { "name": "注册时间", "code": "created_at", "type": "timestamp", "notNull": true }
+      ]
+    }
+  ]
+}`
+          },
+          pdm: {
+            file: 'commerce.pdm',
+            badge: 'PowerDesigner 16.5 互通',
+            note: '导出标准文本模型 XML，实测可在 PowerDesigner 16.5 中还原表符号、主键与连线。',
+            code: `<?xml version="1.0" encoding="UTF-8"?>
+<?PowerDesigner AppLocale="UTF16" ModelType="PDM" Version="16.5.0"?>
+<Model xmlns:o="object" xmlns:c="collection" xmlns:a="attribute">
+  <o:RootObject>
+    <c:Children>
+      <o:Model Id="o1">
+        <a:Name>Commerce</a:Name>
+        <c:Tables>
+          <o:Table Id="o12">
+            <a:Name>客户</a:Name>
+            <a:Code>customers</a:Code>
+            <c:Columns>
+              <o:Column Id="o13"><a:Name>客户 ID</a:Name><a:Code>id</a:Code><a:DataType>bigint</a:DataType></o:Column>
+              <o:Column Id="o14"><a:Name>邮箱</a:Name><a:Code>email</a:Code><a:DataType>varchar(240)</a:DataType></o:Column>
+            </c:Columns>
+          </o:Table>
+        </c:Tables>
+      </o:Model>
+    </c:Children>
+  </o:RootObject>
+</Model>`
+          }
+        },
+        orders: {
+          postgres: {
+            file: 'orders.postgres.sql',
+            badge: 'DDL 生成与外键约束',
+            note: '外键 fk_orders_customer_id 自动按目标方言生成引用与 ON DELETE 规则。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=postgres)
+CREATE TABLE orders (
+  id            BIGINT        NOT NULL,
+  customer_id   BIGINT        NOT NULL,
+  status        VARCHAR(24)   NOT NULL DEFAULT 'pending',
+  total_amount  DECIMAL(12,2) NOT NULL,
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT pk_orders PRIMARY KEY (id),
+  CONSTRAINT fk_orders_customer_id FOREIGN KEY (customer_id)
+    REFERENCES customers (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX idx_orders_customer_id ON orders (customer_id);`
+          },
+          dm8: {
+            file: 'orders.dm8.sql',
+            badge: '达梦 DM8 建表与 ALTER',
+            note: '达梦 DM8 方言：外键约束独立生成 ALTER TABLE 语句，兼容企业库导入规范。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=dm8)
+CREATE TABLE "COMMERCE"."ORDERS" (
+  "ID"            BIGINT        NOT NULL,
+  "CUSTOMER_ID"   BIGINT        NOT NULL,
+  "STATUS"        VARCHAR(24)   DEFAULT 'pending' NOT NULL,
+  "TOTAL_AMOUNT"  DECIMAL(12,2) NOT NULL,
+  "CREATED_AT"    TIMESTAMP(0)  DEFAULT SYSDATE NOT NULL,
+  NOT CLUSTER PRIMARY KEY ("ID")
+) STORAGE(ON "MAIN", CLUSTERBTR);
+
+ALTER TABLE "COMMERCE"."ORDERS" ADD CONSTRAINT "FK_ORDERS_CUSTOMER_ID"
+  FOREIGN KEY ("CUSTOMER_ID") REFERENCES "COMMERCE"."CUSTOMERS" ("ID");`
+          },
+          sqlite: {
+            file: 'orders.sqlite.sql',
+            badge: '已实测迁移与外键',
+            note: 'SQLite 方言：内联 REFERENCES 外键声明与查询索引同步输出。',
+            code: `-- Generated by PDMix (internal/sqlmodel · dialect=sqlite)
+CREATE TABLE orders (
+  id            INTEGER PRIMARY KEY NOT NULL,
+  customer_id   INTEGER NOT NULL REFERENCES customers (id) ON DELETE RESTRICT,
+  status        TEXT    NOT NULL DEFAULT 'pending',
+  total_amount  NUMERIC NOT NULL,
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_orders_customer_id ON orders (customer_id);`
+          },
+          schema: {
+            file: 'commerce.schema',
+            badge: 'Git 可比对工作副本',
+            note: '表与外键连线拐点均以确定性字段写入 .schema，多人协作合并清晰可读。',
+            code: `{
+  "id": "tbl_orders",
+  "name": "订单",
+  "code": "orders",
+  "bounds": { "x": 456, "y": 96, "width": 254 },
+  "columns": [
+    { "name": "订单 ID", "code": "id", "type": "bigint", "pk": true, "notNull": true },
+    { "name": "客户 ID", "code": "customer_id", "type": "bigint", "fk": true, "notNull": true },
+    { "name": "订单状态", "code": "status", "type": "varchar(24)", "notNull": true },
+    { "name": "合计金额", "code": "total_amount", "type": "decimal(12,2)", "notNull": true }
+  ],
+  "references": [
+    { "code": "fk_orders_customer_id", "column": "customer_id", "parentTable": "customers", "parentColumn": "id" }
+  ]
+}`
+          },
+          pdm: {
+            file: 'commerce.pdm',
+            badge: 'PowerDesigner 16.5 互通',
+            note: 'c:References 节点完整记录主从表对象绑定与字段映射关系。',
+            code: `<o:Reference Id="o31">
+  <a:Name>客户订单关联</a:Name>
+  <a:Code>fk_orders_customer_id</a:Code>
+  <c:ParentTable><o:Table Ref="o12"/></c:ParentTable>
+  <c:ChildTable><o:Table Ref="o22"/></c:ChildTable>
+  <c:Joins>
+    <o:ReferenceJoin Id="o32">
+      <c:Object1><o:Column Ref="o13"/></c:Object1>
+      <c:Object2><o:Column Ref="o24"/></c:Object2>
+    </o:ReferenceJoin>
+  </c:Joins>
+</o:Reference>`
+          }
+        }
+      };
+
+      let currentTable = 'customers';
+      let currentFormat = 'postgres';
+
+      const codeEl = document.getElementById('workbench-code');
+      const fileEl = document.getElementById('workbench-filename');
+      const badgeEl = document.getElementById('workbench-badge');
+      const noteEl = document.getElementById('workbench-note');
+      const fkConnector = document.getElementById('er-fk-connector');
+      const tableCards = document.querySelectorAll('.pdm-table-card');
+      const formatGroup = document.getElementById('format-segmented');
+      const syncFormatThumb = initSegmentedSpring(formatGroup);
+      let switchTimer = null;
+
+      function applyWorkbenchContent() {
+        const entry = snippets[currentTable][currentFormat];
+        fileEl.textContent = entry.file;
+        badgeEl.innerHTML = '<span aria-hidden="true">◇</span><span>' + entry.badge + '</span>';
+        noteEl.textContent = entry.note;
+        codeEl.dataset.rawCode = entry.code;
+        codeEl.innerHTML = highlightCode(entry.code, currentFormat);
+
+        if (fkConnector) {
+          if (currentTable === 'orders') {
+            fkConnector.setAttribute('data-fk-active', 'true');
+          } else {
+            fkConnector.removeAttribute('data-fk-active');
+          }
+        }
+
+        tableCards.forEach((card) => {
+          const active = card.dataset.table === currentTable;
+          card.setAttribute('aria-pressed', String(active));
+          const tag = card.querySelector('.pdm-card-tag');
+          if (tag) tag.textContent = active ? '当前选中' : '点击查看';
+        });
+      }
+
+      function renderWorkbench(animate) {
+        if (!animate || prefersReducedMotion) {
+          applyWorkbenchContent();
+          return;
+        }
+        clearTimeout(switchTimer);
+        codeEl.classList.add('is-switching');
+        switchTimer = setTimeout(() => {
+          applyWorkbenchContent();
+          codeEl.classList.remove('is-switching');
+        }, 110);
+      }
+
+      formatGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-format]');
+        if (!btn || btn.dataset.format === currentFormat) return;
+        currentFormat = btn.dataset.format;
+        formatGroup.querySelectorAll('button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        if (syncFormatThumb) syncFormatThumb();
+        renderWorkbench(true);
+      });
+
+      tableCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          if (card.dataset.table === currentTable) return;
+          currentTable = card.dataset.table;
+          renderWorkbench(true);
+        });
+      });
+
+      renderWorkbench(false);
+
+      // 2. Install / Build / CLI Segmented Switcher
+      const installGroup = document.getElementById('install-segmented');
+      const syncInstallThumb = initSegmentedSpring(installGroup);
+      installGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pane]');
+        if (!btn) return;
+        const targetId = btn.dataset.pane;
+        installGroup.querySelectorAll('button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        if (syncInstallThumb) syncInstallThumb();
+        document.querySelectorAll('.install-pane').forEach((pane) => {
+          pane.hidden = pane.id !== targetId;
+        });
+      });
+
+      // 3. Grouped List Smooth CSS Grid Progressive Disclosure
+      document.querySelectorAll('button.list-row[aria-controls]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const collapse = document.getElementById(btn.getAttribute('aria-controls'));
+          const nextOpen = !expanded;
+          btn.setAttribute('aria-expanded', String(nextOpen));
+          if (collapse) {
+            collapse.setAttribute('data-open', String(nextOpen));
+            if (nextOpen) {
+              collapse.removeAttribute('inert');
+            } else {
+              collapse.setAttribute('inert', '');
+            }
+          }
+        });
+      });
+
+      // 4. Inline Copy Feedback (Feedback lives in the interface, never in alerts)
+      function copyWithFeedback(button, getText) {
+        const original = button.textContent;
+        const text = getText();
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(() => {
+          button.textContent = '已复制';
+          setTimeout(() => {
+            button.textContent = original;
+          }, 1600);
+        });
+      }
+
+      document.getElementById('copy-workbench-btn').addEventListener('click', function () {
+        copyWithFeedback(this, () => codeEl.dataset.rawCode || codeEl.textContent);
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(this.dataset.copyTarget);
+          if (target) copyWithFeedback(this, () => target.textContent.trim());
+        });
+      });
+
+      // 5. Scroll-Spy for Toolbar & Floating Tab Bar aria-current="location"
+      const navLinks = document.querySelectorAll('.toolbar-link, .tabbar .tab');
+      const sections = ['overview', 'workbench', 'capabilities', 'dialects', 'architecture', 'download']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function setActiveSection(id) {
+        const tabFallback = ( id === 'dialects' || id === 'architecture' ) ? 'capabilities' : id;
+        document.querySelectorAll('.toolbar-link').forEach((link) => {
+          if (link.getAttribute('href') === '#' + id) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+        document.querySelectorAll('.tabbar .tab').forEach((tab) => {
+          if (tab.getAttribute('href') === '#' + tabFallback) {
+            tab.setAttribute('aria-current', 'location');
+          } else {
+            tab.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const hash = (link.getAttribute('href') || '').replace('#', '');
+          if (hash) setActiveSection(hash);
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setActiveSection(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: '-25% 0px -60% 0px', threshold: 0 }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+
+        // 6. Subtle Progressive Scroll Reveal (0.35s, disabled under prefers-reduced-motion)
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+      } else {
+        document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 7. Quick Look Screenshot Modal Sheet (HIG sheets.md & keyboards.md)
+      const qlDialog = document.getElementById('quicklook-dialog');
+      const qlImg = document.getElementById('quicklook-img');
+      const qlTitle = document.getElementById('quicklook-title');
+      const qlClose = document.getElementById('quicklook-close');
+      let lastTrigger = null;
+
+      if (qlDialog && typeof qlDialog.showModal === 'function') {
+        document.querySelectorAll('[data-quicklook-src]').forEach((trigger) => {
+          trigger.addEventListener('click', () => {
+            lastTrigger = trigger;
+            const src = trigger.getAttribute('data-quicklook-src');
+            const title = trigger.getAttribute('data-quicklook-title') || '截图预览';
+            const innerImg = trigger.querySelector('img');
+            qlImg.src = src;
+            qlImg.alt = innerImg ? innerImg.alt : title;
+            qlTitle.textContent = title;
+            qlDialog.showModal();
+          });
+        });
+
+        qlClose.addEventListener('click', () => qlDialog.close());
+
+        qlDialog.addEventListener('click', (e) => {
+          if (e.target === qlDialog) qlDialog.close();
+        });
+
+        qlDialog.addEventListener('close', () => {
+          if (lastTrigger) lastTrigger.focus();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@
   <p><strong>原生 macOS 数据库建模工具</strong></p>
   <p>把模型 XML、SQL 脚本或 SQLite 数据库读成一份可编辑模型，在画布上改结构，再导出 DDL、交换文件与报告。</p>
   <p><code>macOS 14+</code> · <code>Go 1.24</code> · <code>AppKit</code> · 无 WebView</p>
+  <p><strong>简体中文</strong> · <a href="docs/README-en.md">English</a></p>
   <p>
     <img src="https://img.shields.io/badge/version-1.0-4F46E5" alt="版本 1.0">
     <img src="https://img.shields.io/badge/platform-macOS%2014%2B-000000" alt="支持 macOS 14 及以上">
@@ -112,7 +113,7 @@ PDMix/
 ├── tools/
 │   ├── build.sh       # 编译引擎、链接、lipo 合并、ad-hoc 签名
 │   └── package-dmg.sh # 打包可分发的 DMG 安装镜像（支持签名与公证）
-└── docs/images/       # README 展示图片
+└── docs/              # 英文文档、AGPL 协议原文、展示官网（website/）与图片
 ```
 
 构建脚本先把 `cmd/bridge` 编成静态库 `libengine.a`，再用 `clang` 把 `macos/*.m` 与它链成同一个可执行文件。界面调引擎只走一层 C 接口 `SSRun`：传一个 JSON 字典，拿回一个 JSON 字典。于是没有本地 HTTP 服务，没有进程间通信，也没有前后端两份数据模型需要同步。
@@ -231,7 +232,7 @@ open dist/PDMix.app
 
 ## 许可协议
 
-本项目采用 **GNU AGPL v3.0 + 商业授权（双协议）**，并附加 **No-Claude（排除 Anthropic, PBC）条款**，完整文本见 [LICENSE](LICENSE) 与 [LICENSE-AGPL-3.0.txt](LICENSE-AGPL-3.0.txt)：
+本项目采用 **GNU AGPL v3.0 + 商业授权（双协议）**，并附加 **No-Claude（排除 Anthropic, PBC）条款**，完整文本见 [LICENSE](LICENSE) 与 [docs/LICENSE-AGPL-3.0.txt](docs/LICENSE-AGPL-3.0.txt)：
 
 - **非排除主体（个人/开发者/社区）**：遵循 GNU AGPL v3.0 免费使用与修改；若对外分发衍生作品或通过网络向用户提供修改后的服务，须完整开源对应源码。
 - **商业闭源授权**：如需在不遵守 AGPL v3.0 开源义务的前提下用于闭源或商业产品，请联系作者（`Loongking@linux.do`）获取书面商业授权。

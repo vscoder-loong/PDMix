@@ -17,4 +17,4 @@
 
 ## 许可确认
 
-- [ ] 我已阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [LICENSE](LICENSE) 第 3 条，同意所提交的贡献按照本项目双协议条款进行许可与分发。
+- [ ] 我已阅读 [CONTRIBUTING.md](.github/CONTRIBUTING.md) 与 [LICENSE](LICENSE) 第 3 条，同意所提交的贡献按照本项目双协议条款进行许可与分发。

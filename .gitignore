@@ -12,6 +12,8 @@
 
 # --- 本地工具与 IDE ---
 .workbuddy/
+.agents/
+skills-lock.json
 .vscode/
 .idea/
 *.swp
