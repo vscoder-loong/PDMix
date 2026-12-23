@@ -113,7 +113,7 @@ PDMix/
 ├── tools/
 │   ├── build.sh       # 编译引擎、链接、lipo 合并、ad-hoc 签名
 │   └── package-dmg.sh # 打包可分发的 DMG 安装镜像（支持签名与公证）
-└── docs/              # 英文文档、AGPL 协议原文、展示官网（website/）与图片
+└── docs/              # 英文文档、AGPL 协议原文、展示官网（index.html）与图片
 ```
 
 构建脚本先把 `cmd/bridge` 编成静态库 `libengine.a`，再用 `clang` 把 `macos/*.m` 与它链成同一个可执行文件。界面调引擎只走一层 C 接口 `SSRun`：传一个 JSON 字典，拿回一个 JSON 字典。于是没有本地 HTTP 服务，没有进程间通信，也没有前后端两份数据模型需要同步。

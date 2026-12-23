@@ -113,7 +113,7 @@ PDMix/
 ├── tools/
 │   ├── build.sh       # Compile engine, link, lipo merge, ad-hoc sign
 │   └── package-dmg.sh # Package distributable DMG image (supports signing & notarization)
-└── docs/              # English docs, full AGPL license text, showcase site (website/), and screenshots
+└── docs/              # English docs, full AGPL license text, showcase site (index.html), and screenshots
 ```
 
 The build script compiles `cmd/bridge` into a static archive `libengine.a`, then links `macos/*.m` with it via `clang` into a single native executable. The UI calls the engine through a single C boundary `SSRun` (JSON dictionary in, JSON dictionary out)—no local HTTP server, no IPC, and no duplicated frontend/backend data models.
