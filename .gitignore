@@ -12,7 +12,8 @@
 
 # --- 本地工具与 IDE ---
 .workbuddy/
-.agents/
+.agents/*
+!.agents/environment.json
 skills-lock.json
 .vscode/
 .idea/
